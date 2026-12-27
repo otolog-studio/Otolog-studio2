@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>音ログ</title>
+
+<style>
+
+:root{--n:#0f2342;--b:#2c4268}*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+
+body{background:#f4f6f9;color:var(--n);display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto}
+
+header{background:var(--n);color:#fff;text-align:center;padding:12px;font-weight:bold}
+
+main{background:#fff;border:2px solid var(--b);border-radius:14px;margin:10px 12px;padding:12px;flex:1;display:flex;flex-direction:column}
+
+.ttl{font-weight:bold;border-left:4px solid var(--n);padding-left:8px;margin-bottom:10px;display:flex;justify-content:space-between}
+
+.row{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.2rem;font-weight:bold;margin-bottom:8px}
+
+.bs,.pp{background:var(--n);color:#fff;border:none;border-radius:8px;font-weight:bold}
+
+.bs{width:30px;height:32px;font-size:1.1rem}
+
+.tap,.ib{border:2px solid var(--b);background:#fff;color:var(--n);border-radius:8px;font-weight:bold;padding:0 8px;height:34px}
+
+input,select{font-size:1.1rem;font-weight:bold;color:var(--n);border:2px solid var(--b);border-radius:8px;padding:3px 5px;text-align:center}
+
+#bpm{width:66px}.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}
+
+.dot{width:13px;height:13px;border-radius:50%;background:#ccc}.dot.on{background:var(--n);transform:scale(1.3)}.dot.acc.on{background:#e63946}
+
+.pbtn{background:var(--n);color:#fff;border:none;border-radius:10px;padding:12px;font-size:1.1rem;font-weight:bold;width:100%;margin-bottom:12px}
+
+.pbtn.on{background:#e63946}.ps{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}.pi{display:flex;gap:4px;align-items:center}
+
+.pp{flex:1;padding:9px 10px;display:flex;justify-content:space-between}
+
+.eb{flex:1;display:flex;gap:3px;background:#eef3fa;padding:3px;border-radius:8px;border:1px solid var(--b)}
+
+.eb input[type=text]{width:100%;min-width:50px;font-size:.85rem;text-align:left}.eb input[type=number]{width:52px;font-size:.85rem}.eb select{font-size:.8rem;padding:1px}
+
+.add{width:100%;padding:9px;border:2px dashed var(--b);background:0;color:var(--n);border-radius:8px;font-weight:bold;margin-top:auto}
+
+.tun{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:12px}
+
+.bar{width:100%;height:16px;background:#dfe6ed;border-radius:8px;position:relative}.bar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--n)}
+
+.ndl{position:absolute;top:2px;bottom:2px;width:12px;background:#e63946;border-radius:6px;left:50%;transform:translateX(-50%);transition:left .12s}
+
+.tabs{display:flex;gap:6px;padding:0 12px 12px}.tab{flex:1;height:42px;border:2px solid var(--n);border-radius:8px;background:#fff;color:var(--n);font-weight:bold}.tab.on{background:var(--n);color:#fff}
+
+.ad{background:#eef1f5;text-align:center;padding:8px 0;min-height:60px;display:flex;align-items:center;justify-content:center;border-top:1px solid #d0d7de}
+
+</style>
+
+</head>
+
+<body>
+
+<header>音ログ</header>
+
+<main>
+
+<div id="vm" style="display:flex;flex-direction:column;flex:1">
+
+<div class="ttl"><span>メトロノーム</span><span id="st" style="font-size:.8rem;color:#667">停止中</span></div>
+
+<div class="row">TEMPO <button class="bs" onclick="setT(bpm-1)">-</button><input type="number" id="bpm" value="60" onchange="setT(this.value)"><button class="bs" onclick="setT(bpm+1)">+</button><button class="tap" onclick="tapT()">TAP</button></div>
+
+<div class="row">拍子 <select id="beat" onchange="setB(this.value)"></select></div>
+
+<div class="dots" id="dots"></div>
+
+<button class="pbtn" id="pbtn" onclick="togM()">スタート</button>
+
+<div class="ps" id="list"></div>
+
+<button class="add" onclick="addP()">＋ テンポを追加</button>
+
+</div>
+
+<div id="vt" class="tun">
+
+<div class="ttl" style="width:100%"><span>チューナー</span><span>A4=<select id="a4" style="font-size:.85rem;padding:2px" onchange="baseA=+this.value"><option>440</option><option>441</option><option selected>442</option><option>443</option><option>444</option><option>445</option></select>Hz</span></div>
+
+<div id="note" style="font-size:4rem;font-weight:bold">--</div>
+
+<div id="freq" style="color:#556;font-weight:bold">マイク開始を押してね</div>
+
+<div class="bar"><div class="ndl" id="ndl"></div></div>
+
+<div style="display:flex;gap:8px"><button class="pp" style="flex:none;padding:11px 18px" id="mb" onclick="togT()">マイク開始</button><button class="ib" style="height:42px" id="ab" onclick="togTone()">ラ(A)再生</button></div>
+
+</div>
+
+</main>
+
+<div class="tabs"><button class="tab on" id="tm" onclick="sw('m')">メトロノーム</button><button class="tab" id="tt" onclick="sw('t')">チューナー</button><button class="tab" onclick="void(0)"></button></div>
+
+<div class="ad"><!-- 忍者AdMaxタグ --></div>
+
+<script>
+
+const B=['1/4','2/4','3/4','4/4','5/4','6/4','7/4','3/8','6/8','9/8','12/8'],N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],$=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s);
+
+let bpm=60,bs='4/4',pl=0,cur=0,tid,ctx,st,raf,sc=0,ed=-1,a4=442,tp=[],wk,osc,ps=JSON.parse(localStorage.getItem('op2'))||[{n:'テンポ1',t:60,b:'4/4'}];
+
+$('beat').innerHTML=B.map(b=>`<option>${b}</option>`).join('');
+
+const dots=()=>$('dots').innerHTML=[...Array(+bs.split('/')[0])].map((_,i)=>`<div class="dot ${i?'':'acc'}" id="d${i}"></div>`).join('');
+
+const wake=async o=>{try{if(o&&!wk&&navigator.wakeLock)wk=await navigator.wakeLock.request('screen');else if(!o&&wk){await wk.release();wk=0}}catch{}};
+
+const beep=a=>{ctx??=new(AudioContext||webkitAudioContext)();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=a?1e3:700;g.gain.setValueAtTime(.4,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.08);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08)};
+
+const step=()=>{Q('.dot').forEach(d=>d.classList.remove('on'));$('d'+cur)?.classList.add('on');beep(!cur);cur=(cur+1)%+bs.split('/')[0]};
+
+const togM=()=>{if(pl){clearInterval(tid);wake(pl=0);$('st').textContent='停止中';$('pbtn').textContent='スタート';$('pbtn').classList.remove('on');Q('.dot').forEach(d=>d.classList.remove('on'))}else{pl=1;cur=0;wake(1);$('st').textContent='再生中';$('pbtn').textContent='ストップ';$('pbtn').classList.add('on');step();tid=setInterval(step,6e4/bpm)}};
+
+const setT=v=>{bpm=Math.min(260,Math.max(30,+v||60));$('bpm').value=bpm;if(pl){clearInterval(tid);tid=setInterval(step,6e4/bpm)}};
+
+const tapT=()=>{let w=Date.now();if(tp.at(-1)<w-2e3)tp=[];tp.push(w);if(tp.length>4)tp.shift();if(tp[1])setT(Math.round(6e4*(tp.length-1)/(tp.at(-1)-tp[0])))};
+
+const setB=v=>{$('beat').value=bs=B.includes(v)?v:'4/4';cur=0;dots()};
+
+const ren=()=>$('list').innerHTML=ps.map((p,i)=>ed===i?`<div class="pi"><div class="eb"><input type="text" id="n${i}" value="${p.n}"><input type="number" id="t${i}" value="${p.t}"><select id="b${i}">${B.map(x=>`<option ${p.b==x?'selected':''}>${x}</option>`).join('')}</select></div><button class="ib" onclick="svE(${i})">保存</button></div>`:`<div class="pi"><button class="pp" onclick="setT(${p.t});setB('${p.b}')"><span>${p.n}</span><span>${p.t} ${p.b}</span></button><button class="ib" onclick="ed=${i};ren()">編集</button><button class="ib" onclick="ps.splice(${i},1);sav()">×</button></div>`).join('');
+
+const sav=()=>{localStorage.setItem('op2',JSON.stringify(ps));ren()},addP=()=>{ps.push({n:`テンポ${ps.length+1}`,t:bpm,b:bs});ed=ps.length-1;sav()};
+
+const svE=i=>{let p=ps[i];ps[i]={n:$('n'+i).value.trim()||p.n,t:Math.min(260,Math.max(30,+$('t'+i).value||60)),b:$('b'+i).value};ed=-1;setT(ps[i].t);setB(ps[i].b);sav()};
+
+const sw=m=>{if(pl)togM();if(st)stopT();if(osc)togTone();$('vm').style.display=m=='m'?'flex':'none';$('vt').style.display=m=='t'?'flex':'none';$('tm').classList.toggle('on',m=='m');$('tt').classList.toggle('on',m=='t')};
+
+const togTone=()=>{if(osc){osc.stop();osc=0;$('ab').textContent='ラ(A)再生';return}ctx??=new(AudioContext||webkitAudioContext)();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=a4;g.gain.value=.25;o.connect(g).connect(ctx.destination);o.start();osc=o;$('ab').textContent='停止'};
+
+const togT=async()=>{if(st)return stopT();try{ctx??=new(AudioContext||webkitAudioContext)();await ctx.resume();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:0,noiseSuppression:0,autoGainControl:1}});wake(1);let an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(st).connect(an);$('mb').textContent='停止';$('freq').textContent='音を出してね';sc=0;let b=new Float32Array(2048),lp=()=>{if(!st)return;an.getFloatTimeDomainData(b);let f=pit(b,ctx.sampleRate);if(f>55&&f<1600){let n=12*Math.log2(f/a4)+69,r=Math.round(n);sc=sc*.65+(n-r)*35;let s=Math.round(sc);$('note').textContent=N[(r%12+12)%12]+(Math.floor(r/12)-1);$('freq').style.color='#0f2342';$('freq').textContent=`${f.toFixed(1)}Hz (${s>=0?'+':''}${s})`;$('ndl').style.left=Math.min(92,Math.max(8,50+s*.8))+'%'}else $('freq').style.color='#889';raf=requestAnimationFrame(lp)};lp()}catch(e){st=0;alert(e.message)}};
+
+const stopT=()=>{st?.getTracks().forEach(t=>t.stop());st=0;cancelAnimationFrame(raf);wake(0);$('mb').textContent='マイク開始';$('note').textContent='--';$('freq').style.color='#556';$('freq').textContent='マイク開始を押してね';$('ndl').style.left='50%'};
+
+const pit=(b,sr)=>{let c0=0,c=new Float32Array(905),mv=-1,mp=-1;for(let j=0;j<1024;j++)c0+=b[j]*b[j];if(Math.sqrt(c0/1024)<.0015)return -1;for(let i=25;i<902;i++){for(let j=0;j<1024;j++)c[i]+=b[j]*b[j+i];if(i>27&&i<898&&c[i]>=c[i-1]&&c[i]>=c[i+1]&&c[i]>mv)mv=c[i]}if(mv<c0*.55)return -1;for(let i=28;i<898;i++)if(c[i]>=c[i-1]&&c[i]>=c[i+1]&&c[i]>=mv*.85){mp=i;break}let a=(c[mp-1]+c[mp+1]-2*c[mp])/2;return mp<0?-1:sr/(mp-(a?(c[mp+1]-c[mp-1])/(2*a):0))};
+
+setB('4/4');ren();
+
+</script>
+
+</body>
+
+</html>
+
